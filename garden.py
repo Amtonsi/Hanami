@@ -71,60 +71,168 @@ def curve(pts,n):
     s=(t-j)[:,None]
     a,b,c,d=[p[j+k] for k in range(4)]
     return .5*(2*b+(-a+c)*s+(2*a-5*b+4*c-d)*s*s+(-a+3*b-3*c+d)*s**3)
-def limb(pts,r0,r1,t0,t1,front=0):
+def limb(pts,r0,r1,t0,t1,trunk=False):
+    """Space type along each curved strip of bark, from root to tip."""
     length=np.linalg.norm(np.diff(pts,axis=0),axis=1).sum()
-    line=curve(pts,max(5,int(length/(2.85 if r0>8 else 3.15))))
-    dx,dy,dz=np.gradient(line,axis=0).T
-    th=np.arctan2(dy,dx)
-    u=np.linspace(0,1,len(line))
-    rad=mix(r0,r1,u**.76)*(1+.045*np.cos(u*31)+.054*np.sin(u*15))
-    ph=U(0,6)
-    # longitudinal lines on the curved bark
-    for j in range(max(1,int(pi*r0/4.4))):
-        count=max(1,int(pi*r0/4.4))
-        a=(j+.5)*pi/count+.13*np.sin(u*5+ph)+.04*np.sin(u*17+j)
-        x,y,z=line.T
-        side=np.cos(a)
-        light=.24+.94*np.maximum(side,0)**2+.33*np.sin(a*5+u*8)**6
-        light*=rng.uniform(.74,1.08,len(u))*U(.67,1.14)
-        rgb=mix(N([.2,.99,.75]),N([.13,.63,.42]),smooth(.28,.75,j/count))
-        if count<4:light+=.22
-        batch(x-np.sin(th)*rad*side,y+np.cos(th)*rad*side,z+np.sin(a)*rad,10.1 if r0>8 else 6.25,col(rgb,light),th+pi/2,mix(t0,t1,u),5,front)
+    line=curve(pts,max(18,int(length/2)))
+    dist=np.r_[0,np.linalg.norm(np.diff(line,axis=0),axis=1).cumsum()]
+    u=dist/dist[-1]
+    rad=r1+(r0-r1)*(1-u)**1.19
+    if trunk:
+        rad+=74*np.exp(-dist/31)+10*np.exp(-dist/105)
+    angle=np.unwrap(np.arctan2(*np.gradient(line[:,:2],axis=0).T[::-1]))
+    # Nested rows disappear one at a time as the limb narrows.
+    step=8.4 if trunk else 6.35
+    n=int(rad.max()/step)
+    phase=U(0,tau)
+    for j in range(-n,n+1):
+        offset=j*step
+        keep=np.flatnonzero(rad>=abs(offset))
+        if len(keep)<2:continue
+        q=u[keep]
+        radius=rad[keep]
+        side=offset/np.maximum(radius,.1)
+        # Shift the outer rows toward the edges of the silhouette.
+        v=np.sin(side*1.43)
+        lateral=radius*v
+        lateral+=.065*radius*np.sin(q*7+phase+j*.43)
+        a=angle[keep]
+        x,y,z=line[keep].T.copy()
+        x-=np.sin(a)*lateral
+        y+=np.cos(a)*lateral
+        z+=radius*np.sqrt(np.maximum(0,1-v*v))
+        if trunk:
+            y+=np.exp(-dist[keep]/55)*(6*sin(j*.72)+8*np.cos(j*.56))
+        # Advance by the width of each character along its own arc.
+        run=np.r_[0,np.hypot(np.diff(x),np.diff(y)).cumsum()]
+        size=np.clip(8.2+radius*.21,8.2,15.2)
+        cadence=np.r_[0,np.cumsum(np.diff(run)/(.54*size[1:]))]
+        stamps=np.arange(U(.02,.81),cadence[-1],1.)
+        if not len(stamps): continue
+        def at(values):return np.interp(stamps,cadence,values)
+        heading=np.unwrap(np.arctan2(np.gradient(y),np.gradient(x)))
+        light=(.38+.54*(1-v)*.5+.12*np.cos(phase+q*6+j*.9))
+        light*=.68+.32*np.cos(phase+j*1.13+q*4)**2
+        if trunk:
+            light*=.09+.91*np.clip((dist[keep]+3*sin(j))/48,0,1)**.72
+        elif r0>4:
+            light*=.36+.64*np.clip(dist[keep]/(r0*1.35),0,1)
+        if j:light*=np.clip((radius-abs(offset))/step+.22,0,1)
+        else:light*=.28+.72*np.clip(radius/2.5,0,1)
+        bright=at(light)*rng.uniform(.79,1.23,len(stamps))
+        if r0<7:bright*=1.26
+        batch(at(x),at(y),at(z),at(size)*(.83+.17*np.clip(at(radius)/4,0,1)),col((.21,.94,.62),bright),
+              at(heading),mix(t0,t1,at(q)),5,at(radius))
     return line
 
-def old_tree():
-    # separate root spurs curl into the ground
-    base=(621,1147,21)
-    spine=[base,(633,1066,21),(640,985,17),(605,903,13),
-           (558,845,4),(551,752,6),(505,651,1),(499,556,-8)]
-    limb(spine,63,17,.04,4.82)
-    for i in range(12):
-        angle=i*tau/12
-        x=U(93,199)*cos(angle)
-        z=U(62,138)*sin(angle)
-        limb([(628+x*.12,1060,z*.35+16),(619+x*.34,1114,z*.64+18),
-              (616+x*.69,1132+z*.16,z),(620+x,1140+z*.24,z)],
-              U(17,35),2,.24,1.06)
-    leaders=[
-     ([(606,906,11),(547,859,35),(443,818,44),(341,746,48),(219,707,69)],2.04),
-     ([(561,848,5),(516,776,-17),(404,705,-58),(341,595,-68),(222,522,-69)],2.44),
-     ([(555,765,3),(498,699,48),(430,633,91),(407,536,106),(322,448,145)],3.02),
-     ([(503,656,8),(494,537,12),(423,456,39),(405,362,39),(347,317,13)],3.84),
-     ([(505,652,-2),(542,563,2),(527,450,-25),(579,332,-34),(623,249,-43)],3.8),
-     ([(590,888,3),(598,782,-66),(664,690,-86),(686,548,-124),(764,461,-132)],2.52),
-     ([(626,951,15),(647,831,13),(731,769,26),(788,688,41),(924,618,69)],2.01),
-     ([(612,913,13),(585,783,47),(618,675,97),(555,532,153)],2.59)]
-    for line,at in leaders:
-        limb(line,32,4,at,at+2.86)
-    return leaders
+# Reserve space around growing shoots in the camera plane.
+occupied=Image.new('1',(W,H))
+outline=ImageDraw.Draw(occupied)
 
-def sprig(node,end,birth):
-    d=end-node
-    elbow=node+.47*d+rng.normal(0,[17,16,25])
-    limb([node,elbow,end],U(4,9),1,birth,birth+1.33)
-    for i in range(3):
-        p=end+rng.normal(0,[19,18,16])
-        limb([end,(end+p)*.5+rng.normal(0,6,3),p],3,1,birth+1.18,birth+1.9)
+def reserve(line,width):
+    outline.line([tuple(p[:2]) for p in line],fill=1,width=width)
+
+def sprig(node,heading,length,birth,order,sign):
+    """Continue the direction of the parent and fork partway along it."""
+    turn=sign*U(.19,.52)
+    def ray(a):
+        return N([cos(a),sin(a),.13*sin(2*a)])
+    # Look for open space before drawing. Shorten crowded tips.
+    for delta in (0,.29,-.29,.53,-.53):
+        course=heading+delta
+        mid=node+length*.51*ray(course)
+        end=mid+length*.49*ray(course+turn)
+        if end[0]<38 or end[0]>1042 or end[1]<156:continue
+        test=curve([node,mid,end],15)
+        if not any(occupied.getpixel((round(x),round(y)))
+                   for x,y,_ in test[5:]):break
+    else:return
+    reserve(test,19)
+    duration=.31+length*.0023
+    limb([node,mid,end],1.15+order*1.25,.48,birth,birth+duration)
+    if order:
+        sprig(mid,course-sign*U(.50,.87),length*U(.52,.81),
+              birth+duration*.52,order-1,-sign)
+        sprig(end,course+turn*.92,length*U(.56,.85),
+              birth+duration,order-1,-sign)
+
+def old_tree():
+    base=(612,1159,0)
+    spine=[base,(626,1071,3),(619,979,0),(573,905,4),
+           (528,846,6),(517,773,4),(546,685,0),(542,616,2),
+           (509,551,6),(498,491,9),(529,428,3),(536,363,2),
+           (581,305,2),(626,279,6),(659,221,5)]
+    limb(spine,53,1,.02,6.76,trunk=True)
+    # Each line starts at an existing node. Diameter falls at each fork.
+    leaders=[
+      (3,31,[(499,854),(402,826),(330,773),(260,744),(176,730),(96,692)]),
+      (5,25,[(461,706),(383,657),(334,606),(243,582),(181,541),(105,532)]),
+      (6,23,[(527,625),(490,565),(421,518),(386,449),(313,411),(274,338)]),
+      (8,16,[(468,471),(447,396),(390,347),(368,283)]),
+      (10,13,[(586,399),(650,407),(701,380),(736,328)]),
+      (2,29,[(621,906),(659,841),(746,800),(791,753),(876,723),(953,665)]),
+      (4,24,[(573,795),(618,734),(629,649),(694,578),(718,501),(769,451)]),
+      (7,17,[(574,557),(621,526),(642,466)]),
+    ]
+    # Side shoots use the same nested construction as the main limbs.
+    laterals=[
+      (0,2,[(335,823),(271,807),(196,823)]),
+      (0,3,[(282,709),(211,656),(160,654)]),
+      (0,5,[(129,751),(82,741)]),
+      (1,1,[(393,705),(350,687),(315,658)]),
+      (1,3,[(304,539),(241,486),(192,465),(165,413)]),
+      (1,4,[(186,606),(131,599),(86,564)]),
+      (2,3,[(357,504),(325,463)]),
+      (2,4,[(370,389),(319,344),(310,290)]),
+      (2,5,[(247,399),(208,365),(157,364)]),
+      (3,2,[(464,337),(441,290),(453,244)]),
+      (4,2,[(658,356),(634,306)]),
+      (5,2,[(711,767),(742,693),(787,646),(870,623),(915,573),(987,552)]),
+      (5,4,[(845,753),(931,750)]),
+      (6,2,[(670,667),(727,619)]),
+      (6,4,[(769,564),(812,524),(828,463)]),
+      (7,1,[(591,500),(573,462)]),
+    ]
+    def branch(nodes,radius,birth,duration):
+        time=[birth]
+        for d in np.linalg.norm(np.diff(nodes,axis=0),axis=1):
+            time.append(time[-1]+d)
+        ends=mix(birth,birth+duration,(N(time)-birth)/(time[-1]-birth))
+        limb(nodes,radius,.65,birth,ends[-1])
+        return nodes,ends,radius
+    def extend(start,xy,layer):
+        return [start]+[(x,y,start[2]+layer*(j+1)/len(xy))
+                        for j,(x,y) in enumerate(xy)]
+    main=[]
+    arc=np.r_[0,np.linalg.norm(np.diff(spine,axis=0),axis=1).cumsum()]
+    for i,(index,radius,xy) in enumerate(leaders):
+        birth=.02+6.74*arc[index]/arc[-1]
+        points=extend(spine[index],xy,(-1)**i*U(16,58))
+        main.append(branch(points,radius,birth,6.65-birth+U(-.56,.37)))
+    canopy=main.copy()
+    for i,k,xy in laterals:
+        nodes,t,r=main[i]
+        r=min(13,r*.62*(1-k/len(nodes)))
+        points=extend(nodes[k],xy,U(-46,46))
+        canopy.append(branch(points,r,t[k],max(1.,7.12-t[k]+U(-.51,.31))))
+    canopy.append((spine,6.74*arc/arc[-1],53))
+    for path,_,r in canopy:
+        reserve(curve(path,140),16)
+    for i,(path,times,r) in enumerate(canopy):
+        sign=(-1)**i
+        for k in range(1,len(path)):
+            pos=N(path[k],float)
+            if pos[1]>804 or (i==len(canopy)-1 and k<10):continue
+            dx,dy,_=pos-path[k-1]
+            a=atan2(dy,dx)
+            sign=-sign
+            if k==len(path)-1:
+                sprig(pos,a+sign*.21,U(33,60),times[k],2,sign)
+            else:
+                a+=sign*U(.49,.97)
+                sprig(pos,a,U(34,64),times[k]+.14,2,-sign)
+    return [2.,2.5,3.,3.8,3.8,2.5,2.,2.6]
+
 
 def blossom_cloud(center,radius,start):
     # A hollow shell of bouquets, shaded toward the interior
@@ -142,7 +250,7 @@ def blossom_cloud(center,radius,start):
     dx=r*(np.cos(angle)*np.cos(roll)-np.sin(angle)*np.sin(roll)*tilt)
     dy=r*(np.cos(angle)*np.sin(roll)+np.sin(angle)*np.cos(roll)*tilt)
     dz=r*np.sin(angle)*np.sqrt(1-tilt*tilt)
-    b=start+rng.uniform(-.65,2.75,size)+.15*np.sin(angle)
+    b=start+rng.uniform(-.38,2.32,size)+.15*np.sin(angle)
     light=(.16+.59*dist+.45*(v[:,2:3]-.6*v[:,1:2]-.35*v[:,0:1]))
     light*=rng.uniform(.58,1.14,size)*np.clip(.83+z/500,.46,1.09)
     light=light*rng.uniform(.71,1.28,(count,5))
@@ -169,17 +277,13 @@ def crown(leaders):
         (794,661,94,123,6),(921,570,54,91,6),(724,758,60,74,6),
         (471,726,171,89,7),(524,560,207,104,7),(602,493,202,73,7)]
     for x,y,z,r,k in masses:
-        line,t=leaders[k]
-        for j in range(7):
-            a=tau*j/7
-            tip=N([x+r*.62*cos(a),y+r*.61*sin(a),z+U(-35,35)])
-            sprig(N(line[-1 if j%2 else -2]),tip,t+U(2.62,3.21))
-        start=max(t+4.45,6.73+(870-y)*.006+U(-1.3,1.52))
+        t=leaders[k]
+        start=max(t+4.45,9.12+(870-y)*.005+U(-.48,.68))
         blossom_cloud(N([x,y,z]),r,start)
         for j in range(6):
             a=tau*j/6+U(-.35,.35)
             seed=N([x+.88*r*cos(a),y+.81*r*sin(a),z+U(-.45,.68)*r])
-            blossom_cloud(seed,r*U(.24,.49),start+U(-.42,1.83))
+            blossom_cloud(seed,r*U(.24,.49),start+U(-.18,1.14))
 
 def night_soil():
     x,y=np.mgrid[-30:1110:6,994:1320:5]
@@ -189,6 +293,10 @@ def night_soil():
           col((.11,.76,.51),light),.0005*(605-x),.14+.31*d,9)
 field()
 night_soil()
-crown(old_tree())
+timing=old_tree()
+# The flower sequence stays independent of the bark sampling rate.
+rng=np.random.default_rng(913)
+random.seed(137)
+crown(timing)
 pts=np.concatenate(groups)
 del groups

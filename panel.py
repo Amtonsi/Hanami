@@ -6,7 +6,7 @@ shader_lines=Path(__file__).with_name('tree.vert').read_text(encoding='utf-8-sig
 phases=[
     (0.,'old_tree','growing trunk','base=','leaders='),
     (2.8,'limb','growing branches','length=np','return line'),
-    (6.7,'sprig','branching','d=end','limb([end'),
+    (6.7,'sprig','branching','turn=sign','sprig(end'),
     (8.9,'blossom_cloud','forming buds','count=int','dz=r'),
     (12.6,'blossom_cloud','blooming','light=(.16','tint=['),
     (16.4,'blossom_cloud','releasing petals','release=rng','release,(x'),

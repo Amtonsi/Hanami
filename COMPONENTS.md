@@ -1,4 +1,4 @@
-# Компоненты Hanami 1.0.0
+# Компоненты Hanami 1.1.0
 
 Автор проекта Hanami — [Amtonsi](https://github.com/Amtonsi).
 

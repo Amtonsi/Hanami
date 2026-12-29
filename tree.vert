@@ -50,10 +50,11 @@ void main(){
         if(a>0.)s*=.81+.19*cos(4.6*dt+turn);
     }else {
         p.xy+=wind;
-        C*=.34+.77*smoothstep(691.,947.,p.y);
-        C*=1.-.64*smoothstep(8.,14.,T)*(1.-smoothstep(750.,886.,p.y));
+        C*=1.24-.23*smoothstep(691.,947.,p.y);
+        C*=1.-.86*smoothstep(10.,15.,T)*(1.-smoothstep(750.,886.,p.y));
     }
-    float dispersed=1.-smoothstep(-.26,.64,age);
+    float dispersed=1.-smoothstep(-.23,.48,age);
+    if(k==5)dispersed*=.08+.22*smoothstep(3.,28.,ext);
     p+=vec3(78.*sin(450.*seed+T*2.6),164.*(seed-.35),30.*cos(seed*41.))*dispersed;
     rot+=5.*dispersed; if(shadow==1 && dispersed>.17)opacity=0.;
     opacity*=1.-.54*dispersed;
