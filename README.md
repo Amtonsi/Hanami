@@ -4,15 +4,15 @@
 
 [← Все проекты](https://github.com/Amtonsi/Hanami/tree/dot/catalog)
 
-<a href="./video/film.mp4"><img src="cover.jpg" width="320" alt="Кувшинка · ASCII"></a>
+<a href="https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/luminous-water-lily-ascii/video/film.mp4"><img src="preview.webp" width="320" alt="Кувшинка · ASCII"></a>
 
-Длительность каждого ролика — 26 с. Превью на обложке без звука.
+Длительность каждого ролика — 26 с. Анимация выше идёт без звука. Нажмите на неё, чтобы скачать MP4.
 
 | Монтаж | Звук | В ветке · 24 кадра/с | Оригинал · 30 кадров/с |
 |---|---|---|---|
-| Во весь экран | Нет | [MP4 · 2.0 МБ](video/film.mp4) | 1080 × 1920 · 42.8 МБ |
-| Во весь экран | Есть | [MP4 · 2.7 МБ](video/film-sound.mp4) | 1080 × 1920 · 43.4 МБ |
-| С кодом | Нет | [MP4 · 2.4 МБ](video/code.mp4) | 1080 × 1920 · 44.1 МБ |
-| С кодом | Есть | [MP4 · 3.0 МБ](video/code-sound.mp4) | 1080 × 1920 · 44.7 МБ |
+| Во весь экран | Нет | [MP4 · 2.0 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/luminous-water-lily-ascii/video/film.mp4) | 1080 × 1920 · 42.8 МБ |
+| Во весь экран | Есть | [MP4 · 2.7 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/luminous-water-lily-ascii/video/film-sound.mp4) | 1080 × 1920 · 43.4 МБ |
+| С кодом | Нет | [MP4 · 2.4 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/luminous-water-lily-ascii/video/code.mp4) | 1080 × 1920 · 44.1 МБ |
+| С кодом | Есть | [MP4 · 3.0 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/luminous-water-lily-ascii/video/code-sound.mp4) | 1080 × 1920 · 44.7 МБ |
 
 [Контрольные суммы оригинальных MP4](SHA256SUMS.txt)
