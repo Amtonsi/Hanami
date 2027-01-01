@@ -4,15 +4,15 @@
 
 [← Все проекты](https://github.com/Amtonsi/Hanami/tree/dot/catalog)
 
-<a href="./video/film.mp4"><img src="cover.jpg" width="320" alt="Сакура · Рождение дерева"></a>
+<a href="https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/sakura-second-reference/video/film.mp4"><img src="preview.webp" width="320" alt="Сакура · Рождение дерева"></a>
 
-Длительность каждого ролика — 15 с. Превью на обложке без звука.
+Длительность каждого ролика — 15 с. Анимация выше идёт без звука. Нажмите на неё, чтобы скачать MP4.
 
 | Монтаж | Звук | В ветке · 24 кадра/с | Оригинал · 30 кадров/с |
 |---|---|---|---|
-| Во весь экран | Нет | [MP4 · 0.6 МБ](video/film.mp4) | 1080 × 1920 · 22.4 МБ |
-| Во весь экран | Есть | [MP4 · 0.9 МБ](video/film-sound.mp4) | 1080 × 1920 · 22.7 МБ |
-| С кодом | Нет | [MP4 · 1.0 МБ](video/code.mp4) | 1080 × 1920 · 27.5 МБ |
-| С кодом | Есть | [MP4 · 1.3 МБ](video/code-sound.mp4) | 1080 × 1920 · 27.9 МБ |
+| Во весь экран | Нет | [MP4 · 0.6 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/sakura-second-reference/video/film.mp4) | 1080 × 1920 · 22.4 МБ |
+| Во весь экран | Есть | [MP4 · 0.9 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/sakura-second-reference/video/film-sound.mp4) | 1080 × 1920 · 22.7 МБ |
+| С кодом | Нет | [MP4 · 1.0 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/sakura-second-reference/video/code.mp4) | 1080 × 1920 · 27.5 МБ |
+| С кодом | Есть | [MP4 · 1.3 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/sakura-second-reference/video/code-sound.mp4) | 1080 × 1920 · 27.9 МБ |
 
 [Контрольные суммы оригинальных MP4](SHA256SUMS.txt)
