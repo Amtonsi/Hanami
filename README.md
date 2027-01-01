@@ -4,14 +4,14 @@
 
 [← Все проекты](https://github.com/Amtonsi/Hanami/tree/dot/catalog)
 
-<a href="./video/film.mp4"><img src="cover.jpg" width="540" alt="Человек и робот"></a>
+<a href="https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/creation-human-robot-ascii/video/film.mp4"><img src="preview.webp" width="540" alt="Человек и робот"></a>
 
-Длительность каждого ролика — 30 с. Превью на обложке без звука.
+Длительность каждого ролика — 30 с. Анимация выше идёт без звука. Нажмите на неё, чтобы скачать MP4.
 
 | Монтаж | Звук | В ветке · 24 кадра/с | Оригинал · 30 кадров/с |
 |---|---|---|---|
-| С кодом | Нет | [MP4 · 0.6 МБ](video/code.mp4) | 1080 × 1920 · 10.0 МБ |
-| Горизонтальный фильм | Нет | [MP4 · 0.4 МБ](video/film.mp4) | 1920 × 1080 · 13.1 МБ |
-| Во весь экран | Нет | [MP4 · 0.2 МБ](video/portrait.mp4) | 1080 × 1920 · 6.1 МБ |
+| С кодом | Нет | [MP4 · 0.6 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/creation-human-robot-ascii/video/code.mp4) | 1080 × 1920 · 10.0 МБ |
+| Горизонтальный фильм | Нет | [MP4 · 0.4 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/creation-human-robot-ascii/video/film.mp4) | 1920 × 1080 · 13.1 МБ |
+| Во весь экран | Нет | [MP4 · 0.2 МБ](https://github.com/Amtonsi/Hanami/raw/refs/heads/dot/creation-human-robot-ascii/video/portrait.mp4) | 1080 × 1920 · 6.1 МБ |
 
 [Контрольные суммы оригинальных MP4](SHA256SUMS.txt)
